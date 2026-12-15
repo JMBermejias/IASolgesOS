@@ -4,3 +4,4 @@ out/
 *.iso.sha512
 
 .build-bin/
+archiso/test.pacman.conf
