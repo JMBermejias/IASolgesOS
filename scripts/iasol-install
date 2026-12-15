@@ -37,8 +37,8 @@ msg "Idioma: $LANGCODE"
 
 # 2. Red (WiFi/Bluetooth opcional)
 if ask "¿Configurar WiFi ahora?"; then
-  iwctl --passphrase "$(dialog --passwordbox 'Contraseña WiFi' 8 50 3>&1 1>&2 2>&3 2>/dev/null || true)" station wlan0 connect "$(iwctl station wlan0 get-networks | awk 'NR>4 && />/ {print $2; exit}')" 2>/dev/null || \
-    echo "Configura WiFi con: iwctl (ver 'iasol-wifi')"
+  echo "Al disponer de red, puedes usar: iwctl / iasol-wifi"
+  iwctl station wlan0 scan 2>/dev/null || true
 fi
 timedatectl set-ntp true || true
 
