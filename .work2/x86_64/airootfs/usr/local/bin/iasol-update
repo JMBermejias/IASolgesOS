@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Actualización segura: snapshot antes/después + pacman
+set -euo pipefail
+[[ $EUID -eq 0 ]] || { echo "Requiere root"; exit 1; }
+
+echo "== IASolgesOS: actualización segura =="
+iasol-snap auto
+if pacman -Syu; then
+  echo "Actualización correcta."
+  iasol-snap auto
+  echo "Si algo falla: 'sudo iasol-snap list' y 'sudo iasol-snap rollback <nombre>'."
+else
+  echo "ERROR en la actualización. Usa un snapshot:"
+  iasol-snap list
+  exit 1
+fi

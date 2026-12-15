@@ -6,7 +6,7 @@ Type = Package
 Target = *
 
 [Action]
-Description = Creando snapshot Btrfs antes de modificar paquetes...
+Description = Creando snapshot Btrfs antes de modificar paquetes (IASolgesOS)...
 When = PreTransaction
-Exec = /usr/bin/iasol-snap auto
+Exec = /bin/sh -c 'command -v iasol-snap >/dev/null 2>&1 && iasol-snap auto || true'
 AbortOnFail = No

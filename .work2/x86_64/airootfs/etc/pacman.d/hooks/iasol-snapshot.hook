@@ -1,0 +1,12 @@
+[Trigger]
+Operation = Upgrade
+Operation = Install
+Operation = Remove
+Type = Package
+Target = *
+
+[Action]
+Description = Creando snapshot Btrfs antes de modificar paquetes...
+When = PreTransaction
+Exec = /usr/bin/iasol-snap auto
+AbortOnFail = No

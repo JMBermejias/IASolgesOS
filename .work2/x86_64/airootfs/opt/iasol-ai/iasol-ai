@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# IASolgesOS AI helper: usa Ollama local si está disponible.
+set -euo pipefail
+MODEL=${IASOL_MODEL:-llama3.2}
+if [[ $# -eq 0 ]]; then
+  echo "Uso: iasol-ai 'pregunta o instrucción'"
+  echo "Modelo actual: $MODEL"
+  exit 0
+fi
+PROMPT="$*"
+
+if command -v ollama >/dev/null && curl -fsS http://127.0.0.1:11434/api/tags >/dev/null 2>&1; then
+  ollama run "$MODEL" "$PROMPT"
+else
+  echo "[IASolgesOS AI] Ollama no está activo. Para activarlo:"
+  echo "  sudo systemctl enable --now ollama"
+  echo "  ollama pull $MODEL"
+  echo ""
+  echo "Respuesta local simulada (sin modelo):"
+  echo "  -> Recibido: $PROMPT"
+  echo "  -> Consejo: usa 'opencode' para programación o 'pi' para tareas de terminal."
+fi
