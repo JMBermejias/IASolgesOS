@@ -3,7 +3,9 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 OUT="$ROOT/out"
-ISO="$ROOT/IASolgesOS-1.0-x86_64.iso"
+# shellcheck source=/dev/null
+source "$ROOT/archiso/profiledef.sh"
+ISO="$ROOT/${iso_name}-${iso_version}-x86_64.iso"
 
 echo "== IASolgesOS ISO build =="
 command -v mkarchiso >/dev/null || { echo "Falta mkarchiso. Instala: sudo pacman -S archiso"; exit 1; }
@@ -60,6 +62,6 @@ install -Dm644 "$ROOT/ai/opencode.json" "$ROOT/archiso/airootfs/opt/iasol-ai/ope
 
 rm -rf "$OUT" "$ROOT/.work"
 mkarchiso -v -w "$ROOT/.work" -o "$OUT" "$ROOT/archiso"
-cp "$OUT"/IASolgesOS-1.0-x86_64.iso "$ISO"
-cp "$OUT"/IASolgesOS-1.0-x86_64.iso.sha512 "$ISO.sha512" 2>/dev/null || sha512sum "$ISO" > "$ISO.sha512"
+cp "$OUT"/"${iso_name}-${iso_version}-x86_64.iso" "$ISO"
+cp "$OUT"/"${iso_name}-${iso_version}-x86_64.iso.sha512" "$ISO.sha512" 2>/dev/null || sha512sum "$ISO" > "$ISO.sha512"
 echo "ISO listo: $ISO"

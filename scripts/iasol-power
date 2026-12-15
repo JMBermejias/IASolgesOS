@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Menú de energía (wofi), abierto desde la barra o con Sup+P.
+set -euo pipefail
+choice=$(printf '%s\n' "Bloquear" "Salir de Hyprland" "Suspender" "Reiniciar" "Apagar" \
+  | wofi --dmenu --prompt "Energía" --width 260 --height 300) || exit 0
+case "$choice" in
+  Bloquear) swaylock -f ;;
+  "Salir de Hyprland") hyprctl dispatch exit ;;
+  Suspender) systemctl suspend ;;
+  Reiniciar) systemctl reboot ;;
+  Apagar) systemctl poweroff ;;
+esac

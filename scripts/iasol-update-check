@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Indica en la barra si hay actualizaciones de paquetes (salida JSON para waybar).
+set -euo pipefail
+if ! command -v checkupdates >/dev/null; then
+  jq -n '{text: "", tooltip: ""}'
+  exit 0
+fi
+list=$(checkupdates 2>/dev/null) || true
+n=$(grep -c . <<<"$list" || true)
+if (( n > 0 )); then
+  jq -n --arg t "$(printf '\uf021') $n" --arg tip "$list" '{text: $t, tooltip: $tip, class: "warning"}'
+else
+  jq -n '{text: "", tooltip: "Sistema actualizado"}'
+fi

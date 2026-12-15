@@ -57,7 +57,7 @@ done
 
 # --- Versión ---
 mkdir -p /etc/iasolges
-echo 'IASolgesOS 1.0' > /etc/iasolges/version
+echo 'IASolgesOS 1.1' > /etc/iasolges/version
 
 # --- Plymouth ---
 mkdir -p /etc/plymouth

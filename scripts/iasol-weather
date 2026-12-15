@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Módulo de tiempo para waybar (salida JSON). Usa wttr.in con caché.
+set -euo pipefail
+CACHE=${IASOL_WEATHER_CACHE:-/tmp/iasol-weather.cache}
+TTL=900
+
+if [[ -f $CACHE ]] && (( $(date +%s) - $(stat -c %Y "$CACHE") < TTL )); then
+  cat "$CACHE"
+  exit 0
+fi
+
+short=$(curl -fsS --max-time 8 "https://wttr.in/?format=%c+%t" 2>/dev/null | tr -d '\n' | sed 's/  */ /g') || true
+full=$(curl -fsS --max-time 8 "https://wttr.in/?0&T&Q" 2>/dev/null | sed -n '1,7p') || true
+
+[[ -n ${short:-} ]] || short="Sin conexión"
+[[ -n ${full:-} ]] || full="El tiempo no está disponible (sin conexión)."
+
+jq -n --arg t "$short" --arg tip "$full" '{text: $t, tooltip: $tip}' | tee "$CACHE"

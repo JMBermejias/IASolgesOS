@@ -1,0 +1,94 @@
+/* IASolgesOS - estilo de barra (estética Omarchy: minimalista, fondo oscuro) */
+* {
+  border: none;
+  border-radius: 0;
+  font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", monospace;
+  font-size: 12px;
+  min-height: 0;
+}
+
+window#waybar {
+  background: rgba(11, 15, 20, 0.92);
+  color: #d7dae0;
+  border-bottom: 1px solid rgba(154, 203, 106, 0.25);
+}
+
+.modules-left, .modules-center, .modules-right {
+  padding: 0 8px;
+}
+
+#custom-menu {
+  color: #9acb6a;
+  font-size: 15px;
+  padding: 0 10px 0 4px;
+}
+
+#workspaces button {
+  padding: 0 7px;
+  color: #7f8f9a;
+  background: transparent;
+}
+
+#workspaces button.active {
+  color: #9acb6a;
+  box-shadow: inset 0 -2px 0 #9acb6a;
+}
+
+#workspaces button:hover {
+  color: #e6f2d5;
+  background: rgba(154, 203, 106, 0.12);
+}
+
+#clock {
+  color: #e6f2d5;
+  font-weight: bold;
+  padding: 0 8px;
+}
+
+#custom-weather, #custom-update {
+  color: #8fa1b3;
+  padding: 0 8px;
+}
+
+#custom-update.warning {
+  color: #e5c07b;
+}
+
+#tray {
+  padding: 0 6px;
+}
+
+#tray > .passive { -gtk-icon-effect: dim; }
+#tray > .needs-attention { -gtk-icon-effect: highlight; background-color: rgba(154, 203, 106, 0.2); }
+
+#language, #bluetooth, #pulseaudio, #network, #cpu, #memory, #battery, #custom-power {
+  padding: 0 8px;
+  color: #c8ccd2;
+}
+
+#bluetooth.connected { color: #9acb6a; }
+#pulseaudio.muted { color: #7f8f9a; }
+#network.disconnected { color: #e06c75; }
+#battery.warning { color: #e5c07b; }
+#battery.critical { color: #e06c75; }
+#battery.charging { color: #9acb6a; }
+
+#custom-power {
+  color: #e06c75;
+  padding-right: 4px;
+}
+
+#cpu, #memory {
+  color: #7f8f9a;
+}
+
+tooltip {
+  background: #111a22;
+  border: 1px solid #9acb6a;
+  border-radius: 6px;
+}
+
+tooltip label {
+  color: #d7dae0;
+  padding: 4px;
+}

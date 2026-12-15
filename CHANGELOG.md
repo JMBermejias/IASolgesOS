@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.1] - 2026-12-15
+
+### Añadido
+- Barra superior con waybar replicando los componentes de Omarchy: menú,
+  workspaces, reloj con calendario, tiempo, actualizaciones, bandeja,
+  teclado, Bluetooth, audio, red, CPU, memoria, batería y energía.
+- Menú de todas las aplicaciones instaladas con `Super+M` (wofi drun),
+  también accesible desde el botón de la barra.
+- Menú de energía con `Super+P` (`iasol-power`).
+- Tema visual de wofi coherente con la barra.
+- Módulos `iasol-weather` e `iasol-update-check` para la barra.
+
+### Cambiado
+- `Super+Shift+W` abre ahora el asistente WiFi/Bluetooth.
+
 ## [1.0] - 2026-12-15
 
 ### Añadido

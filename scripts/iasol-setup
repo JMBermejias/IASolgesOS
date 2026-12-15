@@ -61,4 +61,4 @@ exec /opt/iasol-ai/iasol-ai "$@"
 EOF
 chmod +x ~/.local/bin/iasol-ai
 
-echo "Listo. Atajos: Super+Return (kitty), Super+P (wofi), Super+E (thunar), Super+F (ranger)."
+echo "Listo. Atajos: Super+Return (kitty), Super+M (menú de apps), Super+E (thunar), Super+R (ranger), Super+P (energía)."

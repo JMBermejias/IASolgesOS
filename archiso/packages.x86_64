@@ -44,7 +44,9 @@ networkmanager
 network-manager-applet
 ollama
 opencode
+pacman-contrib
 parted
+pavucontrol
 pipewire
 pipewire-alsa
 pipewire-pulse
@@ -62,6 +64,7 @@ syslinux
 thunar
 thunderbird
 tmux
+ttf-jetbrains-mono-nerd
 vulkan-intel
 vulkan-radeon
 waybar
