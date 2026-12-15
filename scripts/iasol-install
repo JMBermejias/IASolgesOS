@@ -94,8 +94,7 @@ msg "Instalando sistema base (pacstrap)..."
 pacstrap -K /mnt base base-devel linux linux-firmware linux-headers \
   btrfs-progs grub grub-btrfs efibootmgr networkmanager network-manager-applet \
   pipewire pipewire-alsa pipewire-pulse wireplumber \
-  sudo dialog git curl wget zsh sh \
-  "$DIALOG" || true
+  sudo dialog git curl wget zsh
 
 genfstab -U /mnt >> /mnt/etc/fstab
 
@@ -131,12 +130,14 @@ echo "1.0" > /etc/iasolges/version
 install -m755 /usr/local/bin/iasol-* /usr/local/bin/ 2>/dev/null || true
 EOF
 
-# Copiar scripts del proyecto si estamos en el live
-for f in /run/archiso/bootmnt/iasolges/scripts/* ./scripts/*; do
-  [[ -f $f ]] && install -m755 "$f" /mnt/usr/local/bin/ 2>/dev/null || true
+# Copiar scripts, IA, tema y plymouth del sistema live al sistema instalado
+for f in /usr/local/bin/iasol-*; do
+  [[ -f $f ]] && install -Dm755 "$f" "/mnt/usr/local/bin/$(basename "$f")"
 done
-cp -r ./ai /mnt/opt/iasol-ai 2>/dev/null || true
-cp -r ./boot/theme /mnt/usr/share/iasolges 2>/dev/null || true
+[[ -d /opt/iasol-ai ]] && cp -r /opt/iasol-ai /mnt/opt/iasol-ai
+[[ -d /usr/share/iasolges ]] && cp -r /usr/share/iasolges /mnt/usr/share/iasolges
+[[ -d /usr/share/plymouth/themes/iasolges ]] && \
+  cp -r /usr/share/plymouth/themes/iasolges /mnt/usr/share/plymouth/themes/iasolges
 
 arch-chroot /mnt bash -e <<EOF
 # GRUB con soporte Btrfs
@@ -146,7 +147,7 @@ sed -i 's/GRUB_DEFAULT=.*/GRUB_DEFAULT=0/' /etc/default/grub
 echo 'GRUB_DISABLE_SUBMENU=y' >> /etc/default/grub
 cat > /etc/grub.d/45_iasolges_recovery <<'GRUB'
 #!/bin/sh
-exec tail -n +3 \$0
+exec tail -n +3 $0
 menuentry 'IASolgesOS - Arranque normal' {
   search --no-floppy --set=root --label IASOL_BTRFS
   linux /@/boot/vmlinuz-linux root=LABEL=IASOL_BTRFS rootflags=subvol=@ rw quiet splash
@@ -168,7 +169,7 @@ grub-mkconfig -o /boot/grub/grub.cfg
 EOF
 
 # 7. Snapshot inicial
-btrfs subvolume snapshot -r /mnt "@snapshots/instalacion-inicial-$(date +%Y%m%d-%H%M)" || true
-btrfs subvolume snapshot -r /mnt/.snapshots /mnt/.snapshots 2>/dev/null || true
+mkdir -p /mnt/.snapshots
+btrfs subvolume snapshot -r /mnt "/mnt/.snapshots/instalacion-inicial-$(date +%Y%m%d-%H%M)"
 
 msg "¡Instalación completada! Reinicia y ejecuta 'iasol-setup' como usuario."
