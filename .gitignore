@@ -5,3 +5,7 @@ out/
 
 .build-bin/
 archiso/test.pacman.conf
+
+.dbg/
+.work2/
+.dbgout/
