@@ -14,7 +14,7 @@ jobs:
       - name: Preparar entorno Arch
         run: |
           pacman-key --init
-          pacman -Syu --noconfirm archiso rsync git rsvg-convert imagemagick
+          pacman -Syu --noconfirm archiso rsync git librsvg imagemagick
       - name: Construir ISO
         run: ./build.sh
       - name: Subir artefacto
