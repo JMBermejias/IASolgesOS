@@ -97,7 +97,7 @@ Ejecuta:
 iasol-install
 ```
 
-El asistente permite selecciono idioma, disco, contraseñas, y crea el layout
+El asistente permite seleccionar idioma, disco, contraseñas, y crea el layout
 Btrfs con subvolúmenes y el menú de recuperación.
 
 ## Recuperación
@@ -106,7 +106,7 @@ En el arranque aparece el menú **IASolgesOS recovery**:
 
 - Arranque normal
 - Arranque con snapshot anterior
-- Rollback al último snapshot conhecido bueno
+- Rollback al último snapshot conocido bueno
 - Shell de rescate (root)
 - Verificación/reparación Btrfs
 
