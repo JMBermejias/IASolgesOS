@@ -32,7 +32,6 @@ mkdir -p "$ROOT/archiso/airootfs/opt/iasol-ai"
 install -Dm755 "$ROOT/ai/iasol-ai" "$ROOT/archiso/airootfs/opt/iasol-ai/iasol-ai"
 install -Dm644 "$ROOT/ai/opencode.json" "$ROOT/archiso/airootfs/opt/iasol-ai/opencode.json"
 install -Dm644 "$ROOT/archiso/mkinitcpio.conf" "$ROOT/archiso/airootfs/etc/mkinitcpio.conf"
-install -Dm644 "$ROOT/archiso/airootfs/etc/sudoers.d/wheel" "$ROOT/archiso/airootfs/etc/sudoers.d/wheel"
 
 # mkinitcpio plymouth config
 echo 'PLYMOUTH_THEME="iasolges"' > "$ROOT/archiso/airootfs/etc/plymouth/plymouthd.conf" 2>/dev/null || \

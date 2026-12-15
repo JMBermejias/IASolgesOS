@@ -1,0 +1,174 @@
+#!/usr/bin/env bash
+# IASolgesOS 1.0 - instalador asistido (Btrfs + snapshots + recuperación)
+set -euo pipefail
+
+TITLE="IASolgesOS 1.0 - Instalador"
+DIALOG=${DIALOG:-dialog}
+command -v "$DIALOG" >/dev/null || DIALOG=""
+
+msg() { printf '\n\033[1;36m%s\033[0m\n' "$*"; }
+ask() { read -r -p "$1 [S/n]: " ans; [[ ${ans,,} != n ]]; }
+
+menu() {
+  if [[ -n $DIALOG ]]; then
+    $DIALOG --title "$TITLE" --menu "$1" 18 70 8 "${@:2}" 3>&1 1>&2 2>&3
+  else
+    local i=1
+    shift
+    while (($#)); do printf ' %s) %s\n' "$i" "$1"; i=$((i+1)); shift 2; done
+    read -r -p "Opción: " opt
+    echo "$opt"
+  fi
+}
+
+[[ $EUID -eq 0 ]] || { echo "Ejecuta como root"; exit 1; }
+
+msg "=== $TITLE ==="
+
+# 1. Idioma
+lang=$(menu "Selecciona idioma / Select language" \
+  1 "Español" 2 "English")
+case "$lang" in
+  2|"English") LANGCODE=en_US.UTF-8; KEYMAP=us ;;
+  *) LANGCODE=es_ES.UTF-8; KEYMAP=es ;;
+esac
+loadkeys "$KEYMAP" 2>/dev/null || true
+msg "Idioma: $LANGCODE"
+
+# 2. Red (WiFi/Bluetooth opcional)
+if ask "¿Configurar WiFi ahora?"; then
+  echo "Al disponer de red, puedes usar: iwctl / iasol-wifi"
+  iwctl station wlan0 scan 2>/dev/null || true
+fi
+timedatectl set-ntp true || true
+
+# 3. Disco
+mapfile -t disks < <(lsblk -dnp -o NAME,SIZE,MODEL | awk '{print $1" "$2" "$3}')
+options=(); i=1
+for d in "${disks[@]}"; do options+=("$i" "$d"); i=$((i+1)); done
+choice=$(menu "Selecciona disco de instalación" "${options[@]}")
+DISK=$(echo "${disks[$((choice-1))]}" | awk '{print $1}')
+[[ -n ${DISK:-} ]] || { echo "Disco inválido"; exit 1; }
+msg "Disco: $DISK (SE BORRARÁ TODO)"
+
+ask "ADVERTENCIA: se borrarán todos los datos en $DISK. ¿Continuar?" || exit 1
+
+# 4. Particiones EFI + Btrfs
+msg "Creando particiones..."
+wipefs -a "$DISK" || true
+parted -s "$DISK" mklabel gpt \
+  mkpart ESP fat32 1MiB 513MiB set 1 esp on \
+  mkpart primary btrfs 513MiB 100%
+EFI="${DISK}1"; ROOT="${DISK}2"
+[[ $DISK == *nvme* ]] && { EFI="${DISK}p1"; ROOT="${DISK}p2"; }
+
+mkfs.fat -F32 -n IASOL_EFI "$EFI"
+mkfs.btrfs -f -L IASOL_BTRFS "$ROOT"
+
+msg "Creando subvolúmenes Btrfs..."
+mount -o compress=zstd "$ROOT" /mnt
+btrfs subvolume create /mnt/@
+btrfs subvolume create /mnt/@home
+btrfs subvolume create /mnt/@var
+btrfs subvolume create /mnt/@snapshots
+btrfs subvolume create /mnt/@swap
+umount /mnt
+
+mount -o noatime,compress=zstd,space_cache=v2,subvol=@ "$ROOT" /mnt
+mkdir -p /mnt/{home,var,.snapshots,boot/EFI,swap}
+mount -o noatime,compress=zstd,space_cache=v2,subvol=@home "$ROOT" /mnt/home
+mount -o noatime,compress=zstd,space_cache=v2,subvol=@var "$ROOT" /mnt/var
+mount -o noatime,compress=zstd,space_cache=v2,subvol=@snapshots "$ROOT" /mnt/.snapshots
+mount "$EFI" /mnt/boot/EFI
+
+# Swapfile (Btrfs)
+truncate -s 0 /mnt/swap/swapfile
+chattr +C /mnt/swap/swapfile
+fallocate -l 4G /mnt/swap/swapfile
+chmod 600 /mnt/swap/swapfile
+mkswap /mnt/swap/swapfile >/dev/null
+swapon /mnt/swap/swapfile
+
+# 5. Instalar base
+msg "Instalando sistema base (pacstrap)..."
+pacstrap -K /mnt base base-devel linux linux-firmware linux-headers \
+  btrfs-progs grub grub-btrfs efibootmgr networkmanager network-manager-applet \
+  pipewire pipewire-alsa pipewire-pulse wireplumber \
+  sudo dialog git curl wget zsh sh \
+  "$DIALOG" || true
+
+genfstab -U /mnt >> /mnt/etc/fstab
+
+# 6. Configuración dentro del sistema
+msg "Configurando el sistema..."
+arch-chroot /mnt bash -e <<EOF
+set -e
+ln -sf /usr/share/zoneinfo/Europe/Madrid /etc/localtime
+hwclock --systohc
+echo "$LANGCODE UTF-8" > /etc/locale.conf
+echo "KEYMAP=$KEYMAP" > /etc/vconsole.conf
+sed -i 's/^#\($LANGCODE\)/\1/' /etc/locale.gen
+locale-gen
+echo iasolgesos > /etc/hostname
+cat > /etc/hosts <<HOSTS
+127.0.0.1 localhost
+::1 localhost ip6-localhost ip6-loopback
+127.0.1.1 iasolgesos.localdomain iasolgesos
+HOSTS
+printf '%s\n' 'root:root' | chpasswd
+useradd -m -G wheel,audio,video,network,storage,power -s /bin/zsh iasol
+printf 'iasol:iasol' | chpasswd
+echo '%wheel ALL=(ALL:ALL) ALL' > /etc/sudoers.d/wheel
+chmod 440 /etc/sudoers.d/wheel
+systemctl enable NetworkManager
+systemctl enable bluetooth
+systemctl enable haveged 2>/dev/null || true
+
+mkdir -p /etc/iasolges
+echo "1.0" > /etc/iasolges/version
+
+# Copiar scripts y config
+install -m755 /usr/local/bin/iasol-* /usr/local/bin/ 2>/dev/null || true
+EOF
+
+# Copiar scripts del proyecto si estamos en el live
+for f in /run/archiso/bootmnt/iasolges/scripts/* ./scripts/*; do
+  [[ -f $f ]] && install -m755 "$f" /mnt/usr/local/bin/ 2>/dev/null || true
+done
+cp -r ./ai /mnt/opt/iasol-ai 2>/dev/null || true
+cp -r ./boot/theme /mnt/usr/share/iasolges 2>/dev/null || true
+
+arch-chroot /mnt bash -e <<EOF
+# GRUB con soporte Btrfs
+grub-install --target=x86_64-efi --efi-directory=/boot/EFI \
+  --bootloader-id=IASolgesOS --recheck
+sed -i 's/GRUB_DEFAULT=.*/GRUB_DEFAULT=0/' /etc/default/grub
+echo 'GRUB_DISABLE_SUBMENU=y' >> /etc/default/grub
+cat > /etc/grub.d/45_iasolges_recovery <<'GRUB'
+#!/bin/sh
+exec tail -n +3 \$0
+menuentry 'IASolgesOS - Arranque normal' {
+  search --no-floppy --set=root --label IASOL_BTRFS
+  linux /@/boot/vmlinuz-linux root=LABEL=IASOL_BTRFS rootflags=subvol=@ rw quiet splash
+  initrd /@/boot/initramfs-linux.img
+}
+menuentry 'IASolgesOS - Snapshot anterior' {
+  search --no-floppy --set=root --label IASOL_BTRFS
+  linux /@/boot/vmlinuz-linux root=LABEL=IASOL_BTRFS rootflags=subvol=@snapshots/ultimo-bueno rw
+  initrd /@/boot/initramfs-linux.img
+}
+menuentry 'IASolgesOS - Shell de rescate (root)' {
+  search --no-floppy --set=root --label IASOL_BTRFS
+  linux /@/boot/vmlinuz-linux root=LABEL=IASOL_BTRFS rootflags=subvol=@ rw systemd.unit=rescue.target
+  initrd /@/boot/initramfs-linux.img
+}
+GRUB
+chmod +x /etc/grub.d/45_iasolges_recovery
+grub-mkconfig -o /boot/grub/grub.cfg
+EOF
+
+# 7. Snapshot inicial
+btrfs subvolume snapshot -r /mnt "@snapshots/instalacion-inicial-$(date +%Y%m%d-%H%M)" || true
+btrfs subvolume snapshot -r /mnt/.snapshots /mnt/.snapshots 2>/dev/null || true
+
+msg "¡Instalación completada! Reinicia y ejecuta 'iasol-setup' como usuario."

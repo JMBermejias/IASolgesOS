@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Primer arranque del usuario: instala Flatpaks y configura IA si aún no está hecho.
+set -euo pipefail
+FLAG="$HOME/.config/iasolges-firstboot"
+[[ -f $FLAG ]] && exit 0
+mkdir -p "$HOME/.config"
+
+# Configuración de opencode
+mkdir -p "$HOME/.config/opencode"
+cp /opt/iasol-ai/opencode.json "$HOME/.config/opencode/opencode.json" 2>/dev/null || true
+mkdir -p "$HOME/.local/bin"
+cp /opt/iasol-ai/iasol-ai "$HOME/.local/bin/iasol-ai" 2>/dev/null || chmod +x "$HOME/.local/bin/iasol-ai" 2>/dev/null || true
+
+# 'pi' no está en repos oficiales: instalar vía npm si falta
+if ! command -v pi >/dev/null && command -v npm >/dev/null; then
+  npm install -g @mariozechner/pi-coding-agent >/dev/null 2>&1 || true
+fi
+
+# Flatpak solo si hay conexión y no se hizo en la instalación
+if command -v flatpak >/dev/null && [[ ! -f /etc/iasolges/flatpak-done ]]; then
+  (sudo flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo && \
+   sudo flatpak install -y flathub org.mozilla.firefox org.libreoffice.LibreOffice md.obsidian.Obsidian org.mozilla.Thunderbird org.kde.thunar) >/dev/null 2>&1 || true
+  sudo touch /etc/iasolges/flatpak-done 2>/dev/null || true
+fi
+
+echo "1.0" > "$FLAG"
+[ -x /usr/bin/notify-send ] && notify-send "IASolgesOS 1.0" "Bienvenido. Super+Return para terminal." || true
