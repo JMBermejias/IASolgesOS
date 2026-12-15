@@ -20,6 +20,11 @@ for tool in arch-chroot pacstrap; do
         -e 's|chroot_add_mount devpts "$1/dev/pts" -t devpts -o mode=0620,gid=5,nosuid,noexec|# IASolgesOS: usar /dev/pts del contenedor \&\&|' \
         -e 's|chroot_add_mount shm "$1/dev/shm" -t tmpfs -o mode=1777,nosuid,nodev|# IASolgesOS: usar /dev/shm del contenedor \&\&|' \
         "$src" > "$IASOL_BIN/$tool"
+    if [[ $tool == pacstrap ]]; then
+      # Forzar modo no interactivo incluso sin TTY
+      sed -i 's|pacman_args+=("$pacmode" "${@:-base}" --config="$tmpfile" --disable-sandbox)|pacman_args+=("$pacmode" "${@:-base}" --config="$tmpfile" --disable-sandbox --noconfirm)|' \
+        "$IASOL_BIN/$tool"
+    fi
     chmod +x "$IASOL_BIN/$tool"
     echo "[build] $tool parcheado para contenedor"
   fi
