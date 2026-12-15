@@ -70,13 +70,16 @@ IASolgesOS/
 
 ## Construir el ISO
 
-En Arch Linux:
+En Arch Linux (los montajes del chroot requieren root):
 
 ```bash
-sudo pacman -S archiso
+sudo pacman -S archiso librsvg imagemagick
 cd ~/Projects/IASolgesOS
-./build.sh
+sudo ./build.sh
 ```
+
+También puedes construir sin privilegios en el host usando Podman con un
+contenedor privilegiado, o mediante el workflow de GitHub Actions.
 
 El ISO se genera en `out/` y se copia a `~/Projects/IASolgesOS/IASolgesOS-1.0-x86_64.iso`.
 
