@@ -1,0 +1,15 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "theme": "iasolges",
+  "model": "anthropic/claude-sonnet-4-20250514",
+  "autoupdate": true,
+  "server": {
+    "port": 4096
+  },
+  "instructions": [
+    "Eres el asistente de IASolgesOS, una distro Arch minimalista para desarrollo e IA.",
+    "Prefiere comandos y soluciones por terminal, respetando el flujo teclado-céntrico con Hyprland.",
+    "Cuando modifiques el sistema, crea un snapshot Btrfs antes con 'iasol-snap auto'."
+  ],
+  "mcp": {}
+}

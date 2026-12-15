@@ -1,0 +1,87 @@
+# Base del live
+base
+base-devel
+linux
+linux-firmware
+linux-headers
+btrfs-progs
+grub
+grub-btrfs
+efibootmgr
+dosfstools
+parted
+wipefs
+arch-install-scripts
+dialog
+bash
+zsh
+sh
+git
+curl
+wget
+jq
+python
+python-pip
+
+# Red
+networkmanager
+network-manager-applet
+iwd
+bluez
+bluez-utils
+blueman
+
+# Wayland / Hyprland
+hyprland
+xdg-desktop-portal-hyprland
+xwayland
+waybar
+wofi
+swaybg
+swayidle
+swaylock
+kitty
+thunar
+gvfs
+polkit-gnome
+
+# Audio / gráficos / input
+pipewire
+pipewire-alsa
+pipewire-pulse
+wireplumber
+libinput
+xf86-input-libinput
+mesa
+vulkan-radeon
+mesa-vulkan-intel
+
+# Aplicaciones CLI / productividad
+neovim
+ranger
+htop
+btop
+tmux
+fzf
+ripgrep
+fd
+bat
+eza
+zoxide
+lazygit
+libreoffice-fresh
+firefox
+thunderbird
+gnome-calendar
+gnome-clocks
+gnome-weather
+flatpak
+
+# IA
+ollama
+opencode
+pi
+
+# Arranque / tema
+plymouth
+refind

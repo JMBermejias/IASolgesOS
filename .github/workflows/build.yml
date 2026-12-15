@@ -1,0 +1,24 @@
+name: Build IASolgesOS ISO
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: archlinux:base
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preparar entorno Arch
+        run: |
+          pacman-key --init
+          pacman -Syu --noconfirm archiso rsync git rsvg-convert imagemagick
+      - name: Construir ISO
+        run: ./build.sh
+      - name: Subir artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: IASolgesOS-1.0-x86_64
+          path: IASolgesOS-1.0-x86_64.iso*

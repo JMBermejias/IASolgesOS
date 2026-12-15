@@ -1,0 +1,12 @@
+# IASolgesOS Plymouth script
+Window.GetBackground().SetImage(Image("background.png"));
+logo = Image("logo.png");
+Window.GetWidth();
+Window.GetHeight();
+Window.Add(logo, (Window.GetWidth() - logo.GetImageWidth()) / 2, (Window.GetHeight() - logo.GetImageHeight()) / 2 - 80);
+Text = Window.CreateTextArea("Cargando IASolgesOS...");
+Text.SetText("Cargando IASolgesOS...");
+Text.SetFont("DejaVu Sans");
+Text.SetFontSize(20);
+Text.SetColor(0.60, 0.80, 0.42);
+Text.Add((Window.GetWidth() - Text.GetTextWidth()) / 2, (Window.GetHeight() + logo.GetImageHeight()) / 2 + 20);
