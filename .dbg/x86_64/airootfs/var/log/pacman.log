@@ -1,0 +1,4 @@
+[2026-12-15T09:03:25+0000] [PACMAN] Running 'pacman -b /work/.dbg/x86_64/airootfs//var/lib/pacman/ -r /work/.dbg/x86_64/airootfs -Sy --config=/tmp/pacman.conf.tkxL --disable-sandbox --noconfirm --noconfirm intel-ucode amd-ucode syslinux'
+[2026-12-15T09:03:25+0000] [PACMAN] synchronizing package lists
+[2026-12-15T09:03:35+0000] [ALPM] running 'iasol-snapshot.hook'...
+[2026-12-15T09:03:35+0000] [ALPM-SCRIPTLET] call to execv failed (No such file or directory)

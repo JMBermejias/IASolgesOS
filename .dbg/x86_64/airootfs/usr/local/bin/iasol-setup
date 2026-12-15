@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Post-instalación: Flatpak, aplicaciones, IA y dotfiles. Se ejecuta como usuario.
+set -euo pipefail
+echo "== IASolgesOS: configuración inicial =="
+
+flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+
+APPS=(
+  org.libreoffice.LibreOffice
+  org.mozilla.firefox
+  org.mozilla.Thunderbird
+  md.obsidian.Obsidian
+  org.kde.kitty
+  org.gnome.Builder
+  com.github.Albert-Los.ntfs2btrfs
+  org.kde.thunar
+)
+FLATPAK_APPS=(
+  org.libreoffice.LibreOffice
+  org.mozilla.firefox
+  org.mozilla.Thunderbird
+  md.obsidian.Obsidian
+  org.kde.thunar
+)
+# Instalación tolerante a fallos (algunas apps no están en Flathub)
+for app in "${FLATPAK_APPS[@]}"; do
+  echo "Instalando $app..."
+  flatpak install -y flathub "$app" || echo "Omitido $app (no disponible o sin conexión)"
+done
+
+# Herramientas CLI desde pacman (el instalador ya trae base; aquí añadimos las de usuario)
+sudo pacman -S --needed --noconfirm \
+  kitty ranger neovim thunar gnome-calendar gnome-clocks gnome-weather \
+  hyprland xdg-desktop-portal-hyprland wofi swaybg swayidle swaylock \
+  pipewire pipewire-pulse wireplumber playerctl brightnessctl \
+  network-manager-applet bluez bluez-utils blueman \
+  python python-pip ollama 2>/dev/null || true
+
+# Enlaces de escritorio esenciales
+mkdir -p ~/.config/autostart ~/.local/bin
+cat > ~/.local/bin/iasol-ai <<'EOF'
+#!/usr/bin/env bash
+exec /opt/iasol-ai/iasol-ai "$@"
+EOF
+chmod +x ~/.local/bin/iasol-ai
+
+echo "Listo. Atajos: Super+Return (kitty), Super+P (wofi), Super+E (thunar), Super+F (ranger)."

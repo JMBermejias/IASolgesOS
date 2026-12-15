@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Menú de recuperación (CLI + integración con GRUB)
+set -euo pipefail
+[[ $EUID -eq 0 ]] || exec sudo "$0" "$@"
+
+menu() {
+  echo ""
+  echo "===== IASolgesOS - Recuperación ====="
+  echo " 1) Listar snapshots"
+  echo " 2) Preparar rollback de snapshot"
+  echo " 3) Verificar filesystem Btrfs"
+  echo " 4) Reparar GRUB / EFI"
+  echo " 5) Shell de rescate (bash root)"
+  echo " 6) Reiniciar"
+  read -r -p "Opción: " o
+  case "$o" in
+    1) iasol-snap list; menu ;;
+    2) iasol-snap list; read -r -p "Nombre del snapshot: " n; iasol-snap rollback "$n"; menu ;;
+    3) btrfs filesystem verify / 2>/dev/null || echo "Verificación no disponible en caliente"; menu ;;
+    4) grub-install --target=x86_64-efi --efi-directory=/boot/EFI --bootloader-id=IASolgesOS --recheck && grub-mkconfig -o /boot/grub/grub.cfg; menu ;;
+    5) echo "Escribe 'exit' para volver."; bash; menu ;;
+    6) reboot ;;
+    *) menu ;;
+  esac
+}
+command -v iasol-snap >/dev/null || { echo "Falta iasol-snap"; exit 1; }
+menu
