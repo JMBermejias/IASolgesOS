@@ -57,6 +57,9 @@ echo '[Daemon]' > "$ROOT/archiso/airootfs/etc/plymouth/plymouthd.conf"
 echo 'Theme=iasolges' >> "$ROOT/archiso/airootfs/etc/plymouth/plymouthd.conf"
 
 rm -rf "$OUT"
+# Asegurar directorios de devices en el workdir (necesario si se omite devtmpfs)
+mkdir -p "$ROOT/.work/x86_64/airootfs"/{dev/pts,dev/shm,proc,sys,run,tmp}
+rm -rf "$OUT"
 mkarchiso -v -w "$ROOT/.work" -o "$OUT" "$ROOT/archiso"
 cp "$OUT"/IASolgesOS-1.0-x86_64.iso "$ISO"
 cp "$OUT"/IASolgesOS-1.0-x86_64.iso.sha512 "$ISO.sha512" 2>/dev/null || sha512sum "$ISO" > "$ISO.sha512"
