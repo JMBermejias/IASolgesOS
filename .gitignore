@@ -2,3 +2,5 @@ out/
 .work/
 *.iso
 *.iso.sha512
+
+.build-bin/

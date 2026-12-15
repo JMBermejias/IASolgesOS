@@ -13,7 +13,10 @@ command -v mkarchiso >/dev/null || { echo "Falta mkarchiso. Instala: sudo pacman
 IASOL_BIN="$ROOT/.build-bin"
 mkdir -p "$IASOL_BIN"
 for tool in arch-chroot pacstrap; do
-  src=$(command -v "$tool" 2>/dev/null || true)
+  src=""
+  for candidate in "/usr/bin/$tool" "/usr/sbin/$tool" "/bin/$tool"; do
+    [[ -f $candidate ]] && { src=$candidate; break; }
+  done
   [[ -n $src ]] || continue
   if grep -q 'chroot_add_mount udev' "$src" 2>/dev/null; then
     sed -e 's|chroot_add_mount udev "$1/dev" -t devtmpfs -o mode=0755,nosuid|# IASolgesOS: usar /dev del contenedor \&\&|' \
