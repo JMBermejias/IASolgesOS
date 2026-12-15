@@ -19,9 +19,9 @@ for tool in arch-chroot pacstrap; do
   done
   [[ -n $src ]] || continue
   if grep -q 'chroot_add_mount udev' "$src" 2>/dev/null; then
-    sed -e 's|chroot_add_mount udev "$1/dev" -t devtmpfs -o mode=0755,nosuid|# IASolgesOS: usar /dev del contenedor \&\&|' \
-        -e 's|chroot_add_mount devpts "$1/dev/pts" -t devpts -o mode=0620,gid=5,nosuid,noexec|# IASolgesOS: usar /dev/pts del contenedor \&\&|' \
-        -e 's|chroot_add_mount shm "$1/dev/shm" -t tmpfs -o mode=1777,nosuid,nodev|# IASolgesOS: usar /dev/shm del contenedor \&\&|' \
+    sed -e 's|chroot_add_mount udev "$1/dev" -t devtmpfs -o mode=0755,nosuid|chroot_add_mount /dev "$1/dev" --bind|' \
+        -e 's|chroot_add_mount devpts "$1/dev/pts" -t devpts -o mode=0620,gid=5,nosuid,noexec|chroot_add_mount /dev/pts "$1/dev/pts" --bind|' \
+        -e 's|chroot_add_mount shm "$1/dev/shm" -t tmpfs -o mode=1777,nosuid,nodev|chroot_add_mount /dev/shm "$1/dev/shm" --bind|' \
         "$src" > "$IASOL_BIN/$tool"
     if [[ $tool == pacstrap ]]; then
       # Forzar modo no interactivo incluso sin TTY
