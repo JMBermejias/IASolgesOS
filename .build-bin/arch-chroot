@@ -64,8 +64,8 @@ chroot_setup() {
   ignore_error chroot_maybe_add_mount "[[ -d '$1/sys/firmware/efi/efivars' ]]" \
       efivarfs "$1/sys/firmware/efi/efivars" -t efivarfs -o nosuid,noexec,nodev &&
   # IASolgesOS: usar /dev del contenedor && &&
-  chroot_add_mount devpts "$1/dev/pts" -t devpts -o mode=0620,gid=5,nosuid,noexec &&
-  chroot_add_mount shm "$1/dev/shm" -t tmpfs -o mode=1777,nosuid,nodev &&
+  # IASolgesOS: usar /dev/pts del contenedor && &&
+  # IASolgesOS: usar /dev/shm del contenedor && &&
   chroot_add_mount /run "$1/run" --bind --make-private &&
   chroot_add_mount tmp "$1/tmp" -t tmpfs -o mode=1777,strictatime,nodev,nosuid
 }
