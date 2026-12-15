@@ -33,9 +33,10 @@ install -Dm755 "$ROOT/ai/iasol-ai" "$ROOT/archiso/airootfs/opt/iasol-ai/iasol-ai
 install -Dm644 "$ROOT/ai/opencode.json" "$ROOT/archiso/airootfs/opt/iasol-ai/opencode.json"
 install -Dm644 "$ROOT/archiso/mkinitcpio.conf" "$ROOT/archiso/airootfs/etc/mkinitcpio.conf"
 
-# mkinitcpio plymouth config
-echo 'PLYMOUTH_THEME="iasolges"' > "$ROOT/archiso/airootfs/etc/plymouth/plymouthd.conf" 2>/dev/null || \
-  { mkdir -p "$ROOT/archiso/airootfs/etc/plymouth"; echo 'PLYMOUTH_THEME="iasolges"' > "$ROOT/archiso/airootfs/etc/plymouth/plymouthd.conf"; }
+# mkinitcpio / plymouth config
+mkdir -p "$ROOT/archiso/airootfs/etc/plymouth"
+echo '[Daemon]' > "$ROOT/archiso/airootfs/etc/plymouth/plymouthd.conf"
+echo 'Theme=iasolges' >> "$ROOT/archiso/airootfs/etc/plymouth/plymouthd.conf"
 
 rm -rf "$OUT"
 mkarchiso -v -w "$ROOT/.work" -o "$OUT" "$ROOT/archiso"

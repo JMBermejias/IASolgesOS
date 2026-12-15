@@ -7,6 +7,7 @@ linux-headers
 btrfs-progs
 grub
 grub-btrfs
+syslinux
 efibootmgr
 dosfstools
 parted
