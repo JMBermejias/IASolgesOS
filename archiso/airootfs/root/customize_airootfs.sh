@@ -45,6 +45,16 @@ ExecStart=
 ExecStart=-/sbin/agetty --autologin iasol --noclear %I 38400 linux
 EOF
 
+# --- Reducir tamaño: documentación, manuales y locales no usados ---
+rm -rf /usr/share/doc/* /usr/share/man/* /usr/share/info/*
+for d in /usr/share/locale/*/; do
+  l=$(basename "$d")
+  case "$l" in
+    es|es_*|en|en_US|en_GB) ;;
+    *) rm -rf "$d" ;;
+  esac
+done
+
 # --- Versión ---
 mkdir -p /etc/iasolges
 echo 'IASolgesOS 1.0' > /etc/iasolges/version
