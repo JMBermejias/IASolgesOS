@@ -8,14 +8,21 @@ ISO="$ROOT/IASolgesOS-1.0-x86_64.iso"
 echo "== IASolgesOS ISO build =="
 command -v mkarchiso >/dev/null || { echo "Falta mkarchiso. Instala: sudo pacman -S archiso"; exit 1; }
 
-# En contenedores sin privilegios de montaje, arch-chroot no puede montar devtmpfs.
-# Si estamos en un contenedor, omitimos ese montaje (el /dev del contenedor basta).
-if [[ -f /.dockerenv ]] || grep -q 'container=' /proc/1/environ 2>/dev/null; then
-  if grep -q 'chroot_add_mount udev' /usr/bin/arch-chroot 2>/dev/null; then
-    cp /usr/bin/arch-chroot /usr/bin/arch-chroot.iasol.orig
-    sed -i 's|chroot_add_mount udev "$1/dev" -t devtmpfs -o mode=0755,nosuid|# IASolgesOS container: usar /dev del contenedor \&\&|' /usr/bin/arch-chroot
+# En contenedores, arch-chroot no puede montar devtmpfs dentro del chroot.
+# Preparamos una copia parcheada y la anteponemos al PATH (solo durante la build).
+IASOL_BIN="$ROOT/.build-bin"
+mkdir -p "$IASOL_BIN"
+for tool in arch-chroot pacstrap; do
+  src=$(command -v "$tool" 2>/dev/null || true)
+  [[ -n $src ]] || continue
+  if grep -q 'chroot_add_mount udev' "$src" 2>/dev/null; then
+    sed 's|chroot_add_mount udev "$1/dev" -t devtmpfs -o mode=0755,nosuid|# IASolgesOS: usar /dev del contenedor \&\&|' \
+      "$src" > "$IASOL_BIN/$tool"
+    chmod +x "$IASOL_BIN/$tool"
+    echo "[build] $tool parcheado para contenedor"
   fi
-fi
+done
+export PATH="$IASOL_BIN:$PATH"
 
 # Recursos gráficos (si faltan, se generan)
 mkdir -p "$ROOT/boot/plymouth/images" "$ROOT/archiso/airootfs/usr/share/plymouth/themes/iasolges"
