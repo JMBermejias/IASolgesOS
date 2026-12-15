@@ -16,8 +16,10 @@ for tool in arch-chroot pacstrap; do
   src=$(command -v "$tool" 2>/dev/null || true)
   [[ -n $src ]] || continue
   if grep -q 'chroot_add_mount udev' "$src" 2>/dev/null; then
-    sed 's|chroot_add_mount udev "$1/dev" -t devtmpfs -o mode=0755,nosuid|# IASolgesOS: usar /dev del contenedor \&\&|' \
-      "$src" > "$IASOL_BIN/$tool"
+    sed -e 's|chroot_add_mount udev "$1/dev" -t devtmpfs -o mode=0755,nosuid|# IASolgesOS: usar /dev del contenedor \&\&|' \
+        -e 's|chroot_add_mount devpts "$1/dev/pts" -t devpts -o mode=0620,gid=5,nosuid,noexec|# IASolgesOS: usar /dev/pts del contenedor \&\&|' \
+        -e 's|chroot_add_mount shm "$1/dev/shm" -t tmpfs -o mode=1777,nosuid,nodev|# IASolgesOS: usar /dev/shm del contenedor \&\&|' \
+        "$src" > "$IASOL_BIN/$tool"
     chmod +x "$IASOL_BIN/$tool"
     echo "[build] $tool parcheado para contenedor"
   fi
