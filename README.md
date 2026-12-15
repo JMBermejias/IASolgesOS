@@ -11,6 +11,11 @@
 - Tienda: **Flatpak / Flathub**
 - Arranque: **Live ISO** (USB) + instalador asistido
 
+## Descarga
+
+El ISO está disponible en la sección de releases:
+<https://github.com/JMBermejias/IASolgesOS/releases/latest>
+
 ## Características
 
 - Arranque en vivo para probar antes de instalar.
