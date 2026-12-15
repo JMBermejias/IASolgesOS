@@ -9,3 +9,6 @@ archiso/test.pacman.conf
 .dbg/
 .work2/
 .dbgout/
+archiso/airootfs/usr/local/bin/
+archiso/airootfs/opt/
+archiso/airootfs/usr/share/

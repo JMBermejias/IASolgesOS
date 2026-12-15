@@ -38,6 +38,7 @@ linux
 linux-firmware
 linux-headers
 mesa
+mkinitcpio-archiso
 neovim
 networkmanager
 network-manager-applet

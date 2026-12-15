@@ -1,8 +1,0 @@
-[Plymouth Theme]
-Name=IASolgesOS
-Description=Plymouth arranque IASolgesOS
-ModuleName=script
-
-[script]
-ImageDir=/usr/share/plymouth/themes/iasolges
-ScriptFile=/usr/share/plymouth/themes/iasolges/iasolges.script
