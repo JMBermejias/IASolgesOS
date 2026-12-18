@@ -72,4 +72,7 @@ mkdir -p /etc/plymouth
 printf '[Daemon]\nTheme=iasolges\n' > /etc/plymouth/plymouthd.conf
 plymouth-set-default-theme iasolges 2>/dev/null || true
 
+# Regenerar initramfs para que el tema IASolgesOS vaya dentro del arranque temprano
+mkinitcpio -P
+
 exit 0
