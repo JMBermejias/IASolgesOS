@@ -3,11 +3,11 @@
   "layer": "top",
   "position": "top",
   "height": 30,
-  "spacing": 6,
+  "spacing": 4,
 
   "modules-left": ["custom/menu", "hyprland/workspaces"],
   "modules-center": ["clock", "custom/weather", "custom/update"],
-  "modules-right": ["tray", "hyprland/language", "bluetooth", "pulseaudio", "network", "cpu", "memory", "battery", "custom/power"],
+  "modules-right": ["privacy", "tray", "hyprland/language", "custom/agents", "bluetooth", "pulseaudio#microphone", "pulseaudio", "network", "custom/brightness", "cpu", "memory", "battery", "custom/power"],
 
   "custom/menu": {
     "format": "\uf303",
@@ -43,8 +43,7 @@
   "custom/weather": {
     "exec": "iasol-weather",
     "return-type": "json",
-    "interval": 900,
-    "format": "{}"
+    "interval": 900
   },
 
   "custom/update": {
@@ -52,6 +51,17 @@
     "return-type": "json",
     "interval": 3600,
     "on-click": "kitty -e sudo iasol-update"
+  },
+
+  "privacy": {
+    "icon-spacing": 4,
+    "icon-size": 13,
+    "transition-duration": 250,
+    "modules": [
+      { "type": "camera", "format": "\uf030" },
+      { "type": "microphone", "format": "\uf130" },
+      { "type": "screen-sharing", "format": "\uf108" }
+    ]
   },
 
   "tray": {
@@ -65,6 +75,13 @@
     "format-us": "US"
   },
 
+  "custom/agents": {
+    "exec": "iasol-agents",
+    "interval": 5,
+    "tooltip": false,
+    "on-click": "kitty -e opencode"
+  },
+
   "bluetooth": {
     "format": "{icon}",
     "format-icons": { "disabled": "\uf00d", "on": "\uf293", "off": "\uf293" },
@@ -72,6 +89,13 @@
     "tooltip-format-connected": "{controller_alias}  {controller_address}\n\n{device_enumerate}",
     "tooltip-format-enumerate-connected": "{device_alias}  {device_address}",
     "on-click": "blueman-manager"
+  },
+
+  "pulseaudio#microphone": {
+    "format": "{format_source}",
+    "format-source": "\uf130 {volume}%",
+    "format-source-muted": "\uf131",
+    "on-click": "pavucontrol"
   },
 
   "pulseaudio": {
@@ -90,6 +114,13 @@
     "tooltip-format-wifi": "{essid} ({signalStrength}%)\n{ipaddr}/{cidr}",
     "on-click": "nm-connection-editor",
     "on-click-right": "kitty -e iasol-wifi"
+  },
+
+  "custom/brightness": {
+    "exec": "iasol-brightness",
+    "interval": 10,
+    "on-scroll-up": "brightnessctl set 5%+",
+    "on-scroll-down": "brightnessctl set 5%-"
   },
 
   "cpu": {

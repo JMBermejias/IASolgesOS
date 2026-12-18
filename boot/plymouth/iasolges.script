@@ -1,12 +1,95 @@
-# IASolgesOS Plymouth script
-Window.GetBackground().SetImage(Image("background.png"));
-logo = Image("logo.png");
-Window.GetWidth();
-Window.GetHeight();
-Window.Add(logo, (Window.GetWidth() - logo.GetImageWidth()) / 2, (Window.GetHeight() - logo.GetImageHeight()) / 2 - 80);
-Text = Window.CreateTextArea("Cargando IASolgesOS...");
-Text.SetText("Cargando IASolgesOS...");
-Text.SetFont("DejaVu Sans");
-Text.SetFontSize(20);
-Text.SetColor(0.60, 0.80, 0.42);
-Text.Add((Window.GetWidth() - Text.GetTextWidth()) / 2, (Window.GetHeight() + logo.GetImageHeight()) / 2 + 20);
+# IASolgesOS - tema Plymouth
+# Fondo de alta resolución, barra de progreso animada y estado con puntos.
+
+Window.SetBackgroundTopColor(0.027, 0.039, 0.051);
+Window.SetBackgroundBottomColor(0.019, 0.027, 0.039);
+
+# --- Fondo ---
+background = Image("background.png");
+background.sprite = Sprite(background);
+
+# --- Barra de progreso ---
+track.image = Image("bar_track.png");
+track.sprite = Sprite(track.image);
+track.sprite.SetOpacity(0.9);
+
+fill.original = Image("bar_fill.png");
+fill.image = fill.original;
+fill.sprite = Sprite(fill.image);
+
+# --- Estado ---
+global.dots = 0;
+status.image = Image.Text("Cargando IASolgesOS", 0.78, 0.83, 0.87);
+status.sprite = Sprite(status.image);
+
+global.frame = 0;
+global.max_progress = 0.0;
+global.layout_width = 0;
+global.layout_height = 0;
+
+fun layout() {
+  global.layout_width = Window.GetWidth();
+  global.layout_height = Window.GetHeight();
+
+  background.sprite.SetPosition(
+    (global.layout_width - background.GetWidth()) / 2,
+    (global.layout_height - background.GetHeight()) / 2,
+    -10
+  );
+
+  bar_x = global.layout_width / 2 - track.image.GetWidth() / 2;
+  bar_y = global.layout_height * 0.70;
+  track.sprite.SetPosition(bar_x, bar_y, 10);
+  fill.sprite.SetPosition(bar_x, bar_y, 11);
+
+  status.sprite.SetPosition(
+    (global.layout_width - status.image.GetWidth()) / 2,
+    bar_y + 26,
+    10
+  );
+}
+
+layout();
+
+fun update_status() {
+  d = 1 + Math.Int(global.max_progress * 3);
+  if (d > 3) d = 3;
+  if (d != global.dots) {
+    global.dots = d;
+    dots = ".";
+    if (d == 2) dots = "..";
+    if (d == 3) dots = "...";
+    status.image = Image.Text("Cargando IASolgesOS" + dots, 0.78, 0.83, 0.87);
+    status.sprite.SetImage(status.image);
+    status.sprite.SetPosition(
+      (Window.GetWidth() - status.image.GetWidth()) / 2,
+      Window.GetHeight() * 0.70 + 26,
+      10
+    );
+  }
+}
+
+fun refresh_callback() {
+  if (Window.GetWidth() != global.layout_width || Window.GetHeight() != global.layout_height) {
+    layout();
+  }
+
+  global.frame++;
+
+  # Progreso estimado suavizado (ease-out) similar al arranque real
+  t = global.frame / 50.0;
+  if (t > 8.0) t = 8.0;
+  ratio = t / 8.0;
+  eased = 1 - ((1 - ratio) * (1 - ratio));
+  p = eased * 0.92;
+
+  if (p > global.max_progress) {
+    global.max_progress = p;
+    w = Math.Int(fill.original.GetWidth() * p);
+    if (w < 1) w = 1;
+    fill.sprite.SetImage(fill.original.Scale(w, fill.original.GetHeight()));
+    update_status();
+  }
+}
+
+Plymouth.SetRefreshFunction(refresh_callback);

@@ -7,6 +7,7 @@ bat
 blueman
 bluez
 bluez-utils
+brightnessctl
 btop
 btrfs-progs
 curl

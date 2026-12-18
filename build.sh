@@ -42,17 +42,19 @@ if [[ ! -f "$ROOT/boot/theme/wallpaper.png" ]]; then
   rsvg-convert -w 2560 -h 1440 "$ROOT/boot/theme/wallpaper.svg" -o "$ROOT/boot/theme/wallpaper.png"
 fi
 if [[ ! -f "$ROOT/boot/plymouth/images/background.png" ]]; then
-  magick "$ROOT/boot/theme/wallpaper.png" -resize 1280x720 "$ROOT/boot/plymouth/images/background.png"
+  rsvg-convert -w 2560 -h 1440 "$ROOT/boot/plymouth/boot.svg" -o "$ROOT/boot/plymouth/images/background.png"
 fi
-if [[ ! -f "$ROOT/boot/plymouth/images/logo.png" ]]; then
-  magick -background none -fill '#9acb6a' -font "$(fc-match -f '%{file}' 'DejaVu Sans:style=Bold')" -pointsize 96 label:'IASolgesOS' "$ROOT/boot/plymouth/images/logo.png"
+if [[ ! -f "$ROOT/boot/plymouth/images/bar_track.png" ]]; then
+  magick -size 560x4 xc:none -fill '#22303a' -draw 'roundrectangle 0,0 559,3 2,2' "$ROOT/boot/plymouth/images/bar_track.png"
+  magick -size 560x4 xc:none -fill '#9acb6a' -draw 'roundrectangle 0,0 559,3 2,2' "$ROOT/boot/plymouth/images/bar_fill.png"
 fi
 
 # Copiar tema y scripts al airootfs
 install -Dm644 "$ROOT/boot/plymouth/iasolges.plymouth" "$ROOT/archiso/airootfs/usr/share/plymouth/themes/iasolges/iasolges.plymouth"
 install -Dm644 "$ROOT/boot/plymouth/iasolges.script" "$ROOT/archiso/airootfs/usr/share/plymouth/themes/iasolges/iasolges.script"
 install -Dm644 "$ROOT/boot/plymouth/images/background.png" "$ROOT/archiso/airootfs/usr/share/plymouth/themes/iasolges/background.png"
-install -Dm644 "$ROOT/boot/plymouth/images/logo.png" "$ROOT/archiso/airootfs/usr/share/plymouth/themes/iasolges/logo.png"
+install -Dm644 "$ROOT/boot/plymouth/images/bar_track.png" "$ROOT/archiso/airootfs/usr/share/plymouth/themes/iasolges/bar_track.png"
+install -Dm644 "$ROOT/boot/plymouth/images/bar_fill.png" "$ROOT/archiso/airootfs/usr/share/plymouth/themes/iasolges/bar_fill.png"
 install -Dm644 "$ROOT/boot/theme/wallpaper.png" "$ROOT/archiso/airootfs/usr/share/iasolges/theme/wallpaper.png"
 for f in "$ROOT"/scripts/*; do install -Dm755 "$f" "$ROOT/archiso/airootfs/usr/local/bin/$(basename "$f")"; done
 install -Dm755 "$ROOT/ai/iasol-ai" "$ROOT/archiso/airootfs/usr/local/bin/iasol-ai"

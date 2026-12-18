@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Módulo de brillo para waybar.
+set -euo pipefail
+command -v brightnessctl >/dev/null 2>&1 || exit 0
+pct=$(brightnessctl -m 2>/dev/null | cut -d, -f4 | tr -d '%') || exit 0
+[[ -n ${pct:-} ]] || exit 0
+printf '\uf185 %s%%' "$pct"

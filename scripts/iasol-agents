@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Indicador de agentes IA en marcha (opencode / pi).
+set -euo pipefail
+n=0
+pgrep -x opencode >/dev/null 2>&1 && n=$((n+1))
+pgrep -x pi >/dev/null 2>&1 && n=$((n+1))
+if (( n > 0 )); then
+  printf '\uf544 %d' "$n"
+fi

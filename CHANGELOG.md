@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.2] - 2026-12-18
+
+### Añadido
+- Paridad completa con los componentes de la barra de Omarchy: indicadores de
+  privacidad (cámara/micrófono/compartir pantalla), micrófono, brillo y agentes
+  IA (`opencode`/`pi`).
+- Estilo de barra flotante tipo píldora, con workspaces en cápsula.
+- Scripts `iasol-brightness` e `iasol-agents`.
+
+### Mejorado
+- Splash de Plymouth a alta resolución (2560x1440): nueva composición con anillo
+  luminoso, marca y lema, barra de progreso animada y puntos de estado.
+- Nuevo diseño del fondo de arranque (`boot/plymouth/boot.svg`).
+
 ## [1.1] - 2026-12-15
 
 ### Añadido

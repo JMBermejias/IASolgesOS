@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # archiso profile definition for IASolgesOS 1.0
 iso_name="IASolgesOS"
-iso_label="IASOLGES_1_1"
+iso_label="IASOLGES_1_2"
 iso_publisher="IASolgesOS <https://github.com/JMBermejias/IASolgesOS>"
 iso_application="IASolgesOS Live/Installer"
-iso_version="1.1"
+iso_version="1.2"
 install_dir="iasolges"
 bootmodes=('bios.syslinux' 'uefi.systemd-boot')
 arch="x86_64"

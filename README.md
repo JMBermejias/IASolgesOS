@@ -4,7 +4,7 @@
 > inteligencia artificial. Wayland + Hyprland, flujo de trabajo teclado-céntrico,
 > live USB, Btrfs con snapshots y menú de recuperación.
 
-- Versión: **1.1**
+- Versión: **1.2**
 - Escritorio: **Hyprland** (Wayland)
 - Base: **Arch Linux** (`archiso`)
 - Sistema de archivos: **Btrfs** con subvolúmenes y snapshots
@@ -86,12 +86,12 @@ sudo ./build.sh
 También puedes construir sin privilegios en el host usando Podman con un
 contenedor privilegiado, o mediante el workflow de GitHub Actions.
 
-El ISO se genera en `out/` y se copia a `~/Projects/IASolgesOS/IASolgesOS-1.1-x86_64.iso`.
+El ISO se genera en `out/` y se copia a `~/Projects/IASolgesOS/IASolgesOS-1.2-x86_64.iso`.
 
 Para grabarlo en un pendrive:
 
 ```bash
-sudo dd if=IASolgesOS-1.1-x86_64.iso of=/dev/sdX bs=4M status=progress conv=fsync
+sudo dd if=IASolgesOS-1.2-x86_64.iso of=/dev/sdX bs=4M status=progress conv=fsync
 ```
 
 > Cambia `/dev/sdX` por tu dispositivo (comprueba con `lsblk`).
